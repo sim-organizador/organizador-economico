@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizador Econômico — aplicativo</title>
+<meta name="description" content="Planeje um casamento gastando o mínimo possível: simulador de orçamento, comparador de fornecedores, negociação e checklist. Acesso vitalício por R$ 27,90.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Organizador Econômico</a>
+    <nav class="topnav" aria-label="Navegação">
+      <a href="index.html">Página inicial</a>
+      <span id="account-email" class="muted small"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="app-shell">
+  <div id="status-banner" class="banner warn hidden" role="status"></div>
+
+  <!-- Não configurado: sem Supabase ligado, ninguém entra (sem modo demo) -->
+  <section id="not-configured-view" class="hidden" aria-labelledby="nc-title">
+    <h1 id="nc-title" style="font-size:2rem">Aplicativo ainda não configurado</h1>
+    <div class="card">
+      <p>O Organizador Econômico ainda não foi ligado ao servidor de contas e pagamentos, então <strong>nenhum acesso é liberado nesta versão</strong> — nem com cadastro, nem com dados salvos neste navegador.</p>
+      <p class="price">R$ 27,90 <small>pagamento único · acesso vitalício</small></p>
+      <ul class="clean">
+        <li>Simulador de orçamento por categoria</li>
+        <li>Comparador de fornecedores com o mais barato em destaque</li>
+        <li>Alternativas econômicas e frases de negociação</li>
+        <li>Checklist e contador de economia acumulada</li>
+        <li>Bônus incluso: acesso ao Sim Organizador</li>
+        <li>Pix ou cartão em até 3x · garantia de 7 dias</li>
+      </ul>
+      <p id="nc-checkout-area"></p>
+      <p class="small muted">Quando as vendas abrirem, o acesso será liberado no e-mail usado no pagamento. Veja os detalhes na <a href="index.html">página inicial</a>.</p>
+    </div>
+  </section>
+
+  <!-- Autenticação -->
+  <section id="auth-view" class="hidden" aria-labelledby="auth-title">
+    <h1 id="auth-title" style="font-size:2rem">Entre no Organizador Econômico</h1>
+    <p class="muted">O acesso é liberado para quem comprou, no e-mail usado no pagamento. Crie sua conta (ou entre) com <strong>o mesmo e-mail da compra</strong>. Ainda não comprou? O aplicativo custa R$ 27,90 em pagamento único, com acesso vitalício e garantia de 7 dias.</p>
+    <form id="auth-form" class="card" novalidate>
+      <label for="auth-email">E-mail</label>
+      <input id="auth-email" type="email" autocomplete="email" required placeholder="voce@email.com">
+      <label for="auth-password">Senha</label>
+      <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Mínimo de 6 caracteres">
+      <p id="auth-error" class="error" role="alert"></p>
+      <p>
+        <button class="btn" type="submit" id="btn-login">Entrar</button>
+        <button class="btn secondary" type="button" id="btn-signup">Criar conta com o e-mail da compra</button>
+      </p>
+      <p class="small"><button type="button" id="btn-reset" class="linklike">Esqueci minha senha</button></p>
+      <p class="small muted">Criar a conta não libera o acesso sozinho: a liberação vem do pagamento aprovado nesse e-mail.</p>
+    </form>
+  </section>
+
+  <!-- Paywall (sem teste grátis) -->
+  <section id="paywall-view" class="hidden" aria-labelledby="paywall-title">
+    <h1 id="paywall-title" style="font-size:2rem">Falta liberar seu acesso</h1>
+    <div class="card">
+      <p id="paywall-text">Não encontramos um pagamento aprovado para o e-mail desta conta.</p>
+      <p class="price">R$ 27,90 <small>pagamento único · acesso vitalício</small></p>
+      <ul class="clean">
+        <li>Simulador de orçamento e plano-exemplo R$ 20 mil → ~R$ 7 mil</li>
+        <li>Comparador de fornecedores e contador de economia</li>
+        <li>Alternativas econômicas, frases de negociação e checklist</li>
+        <li>Bônus incluso: acesso ao Sim Organizador</li>
+        <li>Pix ou cartão em até 3x · sem mensalidade · garantia de 7 dias</li>
+      </ul>
+      <p id="checkout-area"></p>
+      <p class="small muted">Pague com o mesmo e-mail desta conta para a liberação ser automática. No checkout você também pode adicionar, se quiser, os adicionais opcionais — Kit de Mensagens (R$ 9,90), Roteiro do Dia (R$ 14,90), Kit Negociação com Fornecedores (R$ 9,90) e Cardápio Econômico de Festa (R$ 12,90) — todos vêm desmarcados.</p>
+      <p class="small">Já pagou e o acesso não liberou? <button type="button" id="btn-refresh-access" class="linklike">Verificar meu acesso de novo</button></p>
+      <p class="small"><button type="button" id="btn-logout-paywall" class="btn secondary">Sair da conta</button></p>
+    </div>
+  </section>
+
+  <!-- Onboarding (só depois do pagamento) -->
+  <section id="onboarding-view" class="hidden" aria-labelledby="onboarding-title">
+    <h1 id="onboarding-title" style="font-size:2rem">Vamos montar seu plano econômico</h1>
+    <p class="muted">Esses dados alimentam o simulador e o contador de economia. Você pode mudar depois.</p>
+    <form id="onboarding-form" class="card" novalidate>
+      <div class="field-row">
+        <div>
+          <label for="ob-date">Data do casamento</label>
+          <input id="ob-date" type="date">
+        </div>
+        <div>
+          <label for="ob-guests">Número de convidados</label>
+          <input id="ob-guests" type="number" inputmode="numeric" min="2" max="2000" step="1" required placeholder="Ex.: 60">
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="ob-budget">Orçamento máximo (R$)</label>
+          <input id="ob-budget" type="text" inputmode="decimal" required placeholder="Ex.: 7.000,00">
+        </div>
+        <div>
+          <label for="ob-city">Cidade</label>
+          <input id="ob-city" type="text" autocomplete="address-level2" placeholder="Ex.: Salvador - BA">
+        </div>
+      </div>
+      <label for="ob-style">Estilo do casamento</label>
+      <select id="ob-style">
+        <option value="simples" selected>Simples e intimista</option>
+        <option value="rustico">Rústico / sítio</option>
+        <option value="classico">Clássico</option>
+        <option value="praia">Praia / ar livre</option>
+        <option value="festa">Festa animada</option>
+        <option value="ainda_nao_sei">Ainda não sei</option>
+      </select>
+      <p id="onboarding-error" class="error" role="alert"></p>
+      <button class="btn" type="submit">Salvar e ver meu plano</button>
+    </form>
+  </section>
+
+  <!-- App principal (só com acesso pago) -->
+  <div id="main-view" class="hidden">
+    <section id="tab-inicio" class="tab-panel" aria-label="Início"></section>
+    <section id="tab-orcamento" class="tab-panel hidden" aria-label="Orçamento"></section>
+    <section id="tab-fornecedores" class="tab-panel hidden" aria-label="Fornecedores"></section>
+    <section id="tab-economizar" class="tab-panel hidden" aria-label="Economizar"></section>
+    <section id="tab-checklist" class="tab-panel hidden" aria-label="Checklist"></section>
+  </div>
+</main>
+
+<nav id="tabs" class="tabs hidden" aria-label="Seções do aplicativo">
+  <button type="button" data-tab="inicio" aria-selected="true">Início</button>
+  <button type="button" data-tab="orcamento" aria-selected="false">Orçamento</button>
+  <button type="button" data-tab="fornecedores" aria-selected="false">Fornecedores</button>
+  <button type="button" data-tab="economizar" aria-selected="false">Economizar</button>
+  <button type="button" data-tab="checklist" aria-selected="false">Checklist</button>
+</nav>
+
+<script src="js/config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
